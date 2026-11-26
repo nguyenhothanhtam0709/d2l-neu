@@ -103,3 +103,5 @@ run_one.sh
 
 # Record of the last green `make all-quick` (tools/release.py)
 /.all-quick.ok
+
+__pycache__
