@@ -14,14 +14,14 @@ OUTPUT_MANIFESTS := $(wildcard outputs/*/*/*.json)
 # ── UI strings (i18n) ──────────────────────────────────────
 # The _d2l-*.html includes are templates of the UI strings in i18n/en.yml;
 # tools/i18n.py renders them into _i18n/ for the selected language (D2L_LANG,
-# D2L_LOCALE_FILE; English by default), localizes _quarto.yml, and writes
-# _i18n/catalog.json, the effective catalog that the PDF, slide, and notebook
-# rules depend on. It runs on every make, but rewrites only files whose
+# D2L_LOCALE_FILE; English by default), localizes _quarto.yml and the title
+# of references.qmd, and writes _i18n/catalog.json, the effective catalog
+# that the PDF, slide, and notebook rules depend on. It runs on every make, but rewrites only files whose
 # content changes, so an unchanged language leaves their mtimes alone
 # (docs/build-guide.md §4.14).
 I18N_TEMPLATES := _d2l-favicon.html _d2l-tabs.html _d2l-notebooks.html \
 	_d2l-mobilenav.html _d2l-languages.html _d2l-slides-overlay.html
-I18N_FILES := $(addprefix _i18n/,$(I18N_TEMPLATES)) _i18n/catalog.json 404.qmd
+I18N_FILES := $(addprefix _i18n/,$(I18N_TEMPLATES)) _i18n/catalog.json 404.qmd references.qmd
 
 $(I18N_FILES) &: FORCE
 	@python3 tools/i18n.py render
@@ -42,7 +42,7 @@ html: _book/index.html
 	@echo "Log:    $(LOGDIR)/html-$(TS).log"
 
 # Stage 1: preprocess d2l-en .md → .qmd + generate API docs
-.preprocess.stamp: $(SRC_MDS) tools/d2l_preprocess.py tools/preamble.py tools/gen_api_doc.py d2l/.built
+.preprocess.stamp: $(SRC_MDS) _quarto.yml tools/d2l_preprocess.py tools/book_profile.py tools/preamble.py tools/gen_api_doc.py d2l/.built
 	@mkdir -p $(LOGDIR)
 	@echo "=== Preprocessing .md → .qmd ==="
 	@{ python3 tools/d2l_preprocess.py $(SOURCE) . --primary pytorch \
@@ -98,6 +98,8 @@ _book/index.html: $(I18N_FILES) .preprocess.stamp index.qmd _quarto.yml _d2l-the
 		$(RENDER_V8_ENV) "$(CURDIR)/$(QUARTO)" render --to html; \
 		python3 tools/fix_crossref_numbers.py .; \
 		python3 tools/build_date.py --stamp _book/index.html; \
+		: 'Which book this is, for tools/upload_r2.sh (not uploaded).'; \
+		echo "$(PROFILE)" > _book/.d2l-profile; \
 		python3 tools/add_cfasync.py _book; \
 		tools/integrate_slides.sh; \
 		: 'PDFs are staged into _book/pdf by the pdf rule (PDF_RULE) itself.'; \
@@ -109,7 +111,7 @@ _book/index.html: $(I18N_FILES) .preprocess.stamp index.qmd _quarto.yml _d2l-the
 
 # ── PDFs (per-framework, parallel-safe) ───────────────────
 
-_pdf/%/.generated: $(SRC_MDS) _i18n/catalog.json tools/gen_pdf.py tools/rtl.py tools/d2l_preprocess.py tools/preamble.py tools/build_lib.py static/d2l-preamble.tex d2l.bib $(wildcard static/fonts/*)
+_pdf/%/.generated: $(SRC_MDS) _quarto.yml _i18n/catalog.json tools/gen_pdf.py tools/rtl.py tools/d2l_preprocess.py tools/preamble.py tools/build_lib.py static/d2l-preamble.tex d2l.bib $(wildcard static/fonts/*)
 	@mkdir -p $(LOGDIR)
 	@echo "=== Generating PDF sources for $* ==="
 	@python3 tools/gen_pdf.py $(SOURCE) _pdf/$* --framework $* 2>&1 | tee $(LOGDIR)/pdf-$*-gen-$(TS).log
@@ -199,7 +201,7 @@ pdf-parts: $(PDF_PART_FILES)
 # inject that framework's committed outputs (gen_slides.py), so an output change
 # re-renders its decks and an unchanged store lets the recipe skip entirely — no
 # force-rm needed in rebuild-book-artifacts.
-_slides/%/.built: $(SRC_MDS) _d2l-slides.scss _i18n/_d2l-slides-overlay.html _i18n/catalog.json tools/gen_slides.py tools/inject_outputs.py tools/d2l_preprocess.py tools/preamble.py tools/build_lib.py $$(wildcard outputs/$$*/*/*.json) | .venv-build/.synced
+_slides/%/.built: $(SRC_MDS) _quarto.yml _d2l-slides.scss _i18n/_d2l-slides-overlay.html _i18n/catalog.json tools/gen_slides.py tools/inject_outputs.py tools/d2l_preprocess.py tools/preamble.py tools/build_lib.py $$(wildcard outputs/$$*/*/*.json) | .venv-build/.synced
 	@mkdir -p $(LOGDIR)
 	@echo "=== Building $* slides ==="
 	@# pipefail is global (.SHELLFLAGS) so gen_slides.py's non-zero exit on a
