@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "d2l-neu"
+version = "1.0.3"
+description = "D2L utilities for PyTorch"
+requires-python = ">=3.12"
+dependencies = [
+    "torch>=2.6.0",
+    "torchvision",
+    "numpy",
+    "matplotlib",
+    "matplotlib-inline",
+    "ipython",
+    "pandas",
+    "scipy",
+    "pillow",
+    "requests",
+    "regex",
+]
+
+[tool.setuptools]
+packages = ["d2l"]
+package-dir = {d2l = "."}
