@@ -68,3 +68,8 @@
 }
 #ph-panel .ph-message { margin-top: 8px; max-width: 280px; color: #a02323; }
 #ph-panel .ph-message:empty { display: none; }
+
+.ph-math-mark > mjx-container { background: var(--ph-color); color: #202124; border-radius: 2px; }
+.ph-math-mark.ph-note-mark { outline: 1px dashed #666; }
+.ph-math-mark.ph-note-mark::after { content: none; }
+.math, mjx-container { cursor: pointer; }

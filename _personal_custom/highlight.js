@@ -14,6 +14,7 @@
   let busy = false;
   let ready = false;
   let selectionTimer;
+  const formulas = new Map();
 
   const panel = document.createElement("div");
   panel.id = "ph-panel";
@@ -38,17 +39,47 @@
   const message = panel.querySelector(".ph-message");
   const deleteButton = panel.querySelector('[data-action="delete"]');
 
-  function textIndex() {
-    const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, {
-      acceptNode: node => node.parentElement.closest(excluded)
-        ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+  function collectFormulas() {
+    const mathDocument = window.MathJax?.startup?.document;
+    for (const item of mathDocument?.getMathItemsWithin(main) || []) {
+      const root = item.typesetRoot;
+      if (!root) continue;
+      const element = root.closest(".math") || root;
+      const source = item.math.trim();
+      formulas.set(element, item.display ? `\\[${source}\\]` : `\\(${source}\\)`);
+    }
+    // Quarto places the original TeX inside .math if MathJax is unavailable.
+    for (const element of main.querySelectorAll(".math")) {
+      if (!formulas.has(element) && !element.querySelector("mjx-container, .MathJax")) {
+        const source = element.textContent.trim();
+        const match = source.match(/^\\([([])([\s\S]*)\\([)\]])$/);
+        if (match) formulas.set(element, `\\${match[1]}${match[2].trim()}\\${match[3]}`);
+        else if (source) formulas.set(element, source);
+      }
+    }
+  }
+
+  function textIndex(includeMath = false) {
+    const walker = document.createTreeWalker(main, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (node.nodeType === Node.ELEMENT_NODE) {
+          if (includeMath && formulas.has(node)) return NodeFilter.FILTER_ACCEPT;
+          return node.matches(excluded) || formulas.has(node)
+            ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
+        }
+        return node.parentElement.closest(excluded) || formulas.has(node.parentElement)
+          ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+      }
     });
     let text = "";
     const nodes = [];
     while (walker.nextNode()) {
       const node = walker.currentNode;
-      nodes.push({ node, start: text.length, end: text.length + node.length });
-      text += node.data;
+      const math = formulas.has(node);
+      const value = math ? formulas.get(node) : node.data;
+      nodes.push({ node, math, start: text.length, end: text.length + value.length });
+      text += value;
+      // Formula contents are excluded by the filter (including rendered glyphs).
     }
     return { text, nodes };
   }
@@ -82,47 +113,80 @@
       match.score === item.prefix.length + item.suffix.length) || null;
   }
 
+  function segments(range, nodes) {
+    return nodes.flatMap(entry => {
+      const from = Math.max(range.start, entry.start) - entry.start;
+      const to = Math.min(range.end, entry.end) - entry.start;
+      return from < to ? [{ node: entry.node, math: entry.math, from,
+        to }] : [];
+    });
+  }
+
+  function overlaps(left, right) {
+    return left.some(a => right.some(b => a.node === b.node &&
+      (a.math || a.from < b.to && b.from < a.to)));
+  }
+
+  function resolved(item, index) {
+    const range = locate(item, index.text);
+    return range ? segments(range, index.nodes) : [];
+  }
+
   function render() {
     const parents = new Set();
     for (const mark of main.querySelectorAll(".ph-mark")) {
-      parents.add(mark.parentNode);
-      mark.replaceWith(...mark.childNodes);
+      if (formulas.has(mark)) {
+        mark.classList.remove("ph-mark", "ph-math-mark", "ph-note-mark");
+        delete mark.dataset.id;
+        delete mark.dataset.color;
+        mark.removeAttribute("title");
+      } else {
+        parents.add(mark.parentNode);
+        mark.replaceWith(...mark.childNodes);
+      }
     }
     for (const parent of parents) parent.normalize();
 
-    const { text, nodes } = textIndex();
-    const ranges = [];
+    const plain = textIndex();
+    const math = textIndex(true);
+    const painted = [];
     for (const item of items) {
-      const range = locate(item, text);
-      if (!range || ranges.some(other => other.start < range.end && range.start < other.end)) continue;
-      ranges.push({ ...range, item });
+      const parts = resolved(item, item.anchor === "math" ? math : plain);
+      if (!parts.length || overlaps(parts, painted)) continue;
+      parts.forEach((part, i) => painted.push({ ...part, item, last: i === parts.length - 1 }));
     }
-
-    // Split from right to left so offsets within each original text node
-    // remain valid. Inline elements such as links and emphasis stay intact.
-    ranges.sort((a, b) => b.start - a.start);
-    for (const { start, end, item } of ranges) {
-      let last = true;
-      for (const entry of nodes.slice().reverse()) {
-        const from = Math.max(start, entry.start);
-        const to = Math.min(end, entry.end);
-        if (from >= to) continue;
-        const node = entry.node;
-        node.splitText(to - entry.start);
-        const selected = node.splitText(from - entry.start);
-        const mark = document.createElement("mark");
-        mark.className = "ph-mark";
-        mark.dataset.id = item.id;
-        mark.dataset.color = item.color;
-        if (last && item.note) {
-          mark.classList.add("ph-note-mark");
-          mark.title = item.note;
-        }
+    // Split each text node from right to left. MathJax DOM remains intact.
+    painted.sort((a, b) => b.from - a.from);
+    for (const { node, math, from, to, item, last } of painted) {
+      let mark = node;
+      if (!math) {
+        node.splitText(to);
+        const selected = node.splitText(from);
+        mark = document.createElement("mark");
         selected.replaceWith(mark);
         mark.append(selected);
-        last = false;
+      }
+      mark.classList.add("ph-mark");
+      if (math) mark.classList.add("ph-math-mark");
+      mark.dataset.id = item.id;
+      mark.dataset.color = item.color;
+      if (last && item.note) {
+        mark.classList.add("ph-note-mark");
+        mark.title = item.note;
       }
     }
+  }
+
+  function anchorFor(index, start, end, rect, includeMath) {
+    const quote = index.text.slice(start, end);
+    if (!quote.trim() || quote.length > 20000) return null;
+    return {
+      start, quote,
+      prefix: index.text.slice(Math.max(0, start - 80), start),
+      suffix: index.text.slice(end, end + 80),
+      ...(includeMath ? { anchor: "math" } : {}),
+      rect
+    };
   }
 
   function selectedAnchor() {
@@ -130,20 +194,14 @@
     if (!selection || selection.isCollapsed || !selection.rangeCount) return null;
     const range = selection.getRangeAt(0);
     if (!main.contains(range.startContainer) || !main.contains(range.endContainer)) return null;
-    const { text, nodes } = textIndex();
-    const matching = nodes.filter(({ node }) => range.intersectsNode(node));
+    const includeMath = [...formulas.keys()].some(node => range.intersectsNode(node));
+    const index = textIndex(includeMath);
+    const matching = index.nodes.filter(({ node }) => range.intersectsNode(node));
     if (!matching.length) return null;
     const first = matching[0], last = matching.at(-1);
-    const start = first.start + (range.startContainer === first.node ? range.startOffset : 0);
-    const end = last.start + (range.endContainer === last.node ? range.endOffset : last.node.length);
-    const quote = text.slice(start, end);
-    if (!quote.trim() || quote.length > 20000) return null;
-    return {
-      start, quote,
-      prefix: text.slice(Math.max(0, start - 80), start),
-      suffix: text.slice(end, end + 80),
-      rect: range.getBoundingClientRect()
-    };
+    const start = first.start + (!first.math && range.startContainer === first.node ? range.startOffset : 0);
+    const end = last.start + (!last.math && range.endContainer === last.node ? range.endOffset : last.end - last.start);
+    return anchorFor(index, start, end, range.getBoundingClientRect(), includeMath);
   }
 
   function position(rect) {
@@ -178,11 +236,16 @@
     if (!ready || busy || !editor.hidden && !panel.hidden) return;
     const anchor = selectedAnchor();
     if (!anchor) return;
-    const { text } = textIndex();
-    const existing = items.find(item => {
-      const range = locate(item, text);
-      return range && range.start < anchor.start + anchor.quote.length && anchor.start < range.end;
-    });
+    showAnchor(anchor);
+  }
+
+  function showAnchor(anchor) {
+    if (!anchor) return;
+    const plain = textIndex();
+    const math = textIndex(true);
+    const parts = resolved(anchor, anchor.anchor === "math" ? math : plain);
+    const existing = items.find(item => overlaps(parts,
+      resolved(item, item.anchor === "math" ? math : plain)));
     show(existing || { ...anchor, color: "yellow", note: "" }, anchor.rect, false);
   }
 
@@ -250,7 +313,7 @@
     }
   });
   document.addEventListener("click", event => {
-    if (panel.contains(event.target) || busy) return;
+    if (panel.contains(event.target) || busy || !ready) return;
     const mark = event.target.closest(".ph-mark");
     if (mark && getSelection()?.isCollapsed) {
       const item = items.find(entry => entry.id === mark.dataset.id);
@@ -259,6 +322,14 @@
         show(item, mark.getBoundingClientRect(), Boolean(item.note));
       }
     } else if (getSelection()?.isCollapsed) {
+      const formula = event.target.closest(".math, mjx-container");
+      const element = formula && (formulas.has(formula) ? formula : formula.closest(".math"));
+      if (element && formulas.has(element)) {
+        const index = textIndex(true);
+        const entry = index.nodes.find(node => node.node === element);
+        if (entry) showAnchor(anchorFor(index, entry.start, entry.end, element.getBoundingClientRect(), true));
+        return;
+      }
       close();
     }
   });
@@ -269,11 +340,13 @@
     if (active) position(active.rect);
   });
 
-  request().then(data => {
-    items = data;
-    render();
-    ready = true;
-  }).catch(error => {
-    console.error("Personal highlights:", error);
-  });
+  Promise.all([request(), Promise.resolve(window.MathJax?.startup?.promise).catch(console.warn)])
+    .then(([data]) => {
+      collectFormulas();
+      items = data;
+      render();
+      ready = true;
+    }).catch(error => {
+      console.error("Personal highlights:", error);
+    });
 })();

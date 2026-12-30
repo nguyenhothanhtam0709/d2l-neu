@@ -21,25 +21,79 @@ INCLUDE = (
 
 class Store:
     def __init__(self, path):
-        self.path = path
+        # Accept the old --data file argument and migrate it to a sibling directory.
+        path = path.resolve()
+        self.path = path.with_suffix("") if path.suffix == ".json" else path
         self.lock = threading.Lock()
+        legacy = path if path.suffix == ".json" else path.with_name(path.name + ".json")
+        self.migrate(legacy)
 
-    def read(self):
-        if not self.path.exists():
+    def page_path(self, page):
+        parts = page[1:].split("/")
+        if (not page.startswith("/") or len(page) > 2048
+                or any(part in {"", ".", ".."} or "\\" in part or "\x00" in part for part in parts)):
+            raise ValueError("Invalid page")
+        path = self.path.joinpath(*parts[:-1], parts[-1] + ".json")
+        if not path.resolve().is_relative_to(self.path):
+            raise ValueError("Invalid page")
+        return path
+
+    @staticmethod
+    def read(path):
+        if not path.exists():
             return []
-        return json.loads(self.path.read_text(encoding="utf-8"))
+        items = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(items, list):
+            raise ValueError("Invalid annotation file")
+        return items
+
+    @staticmethod
+    def write(path, items):
+        if not items:
+            path.unlink(missing_ok=True)
+            return
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=path.parent, delete=False
+        ) as stream:
+            temporary = Path(stream.name)
+            try:
+                json.dump(items, stream, ensure_ascii=False, indent=2)
+                stream.write("\n")
+                stream.flush()
+                os.fsync(stream.fileno())
+                os.replace(temporary, path)
+            finally:
+                temporary.unlink(missing_ok=True)
+
+    def migrate(self, legacy):
+        if not legacy.exists():
+            return
+        pages = {}
+        for item in self.read(legacy):
+            path = self.page_path(item["page"])
+            if path not in pages:
+                pages[path] = self.read(path)
+            existing = next((entry for entry in pages[path] if entry["id"] == item["id"]), None)
+            if existing is not None and existing != item:
+                raise ValueError(f"Conflicting annotation during migration: {item['id']}")
+            if existing is None:
+                pages[path].append(item)
+        for path, items in pages.items():
+            self.write(path, items)
+        if any(self.read(path) != items for path, items in pages.items()):
+            raise OSError("Annotation migration verification failed")
+        legacy.unlink()
 
     def list(self, page):
         with self.lock:
-            return [item for item in self.read() if item["page"] == page]
+            return self.read(self.page_path(page))
 
     def change(self, page, item, identifier):
         with self.lock:
-            items = self.read()
-            previous = next(
-                (entry for entry in items if entry["id"] == identifier and entry["page"] == page),
-                None,
-            )
+            path = self.page_path(page)
+            items = self.read(path)
+            previous = next((entry for entry in items if entry["id"] == identifier), None)
             if identifier and previous is None:
                 raise KeyError(identifier)
             if previous:
@@ -47,19 +101,7 @@ class Store:
             if item is not None:
                 item = {**item, "id": identifier or str(uuid.uuid4()), "page": page}
                 items.append(item)
-            self.path.parent.mkdir(parents=True, exist_ok=True)
-            with tempfile.NamedTemporaryFile(
-                mode="w", encoding="utf-8", dir=self.path.parent, delete=False
-            ) as stream:
-                temporary = Path(stream.name)
-                try:
-                    json.dump(items, stream, ensure_ascii=False, indent=2)
-                    stream.write("\n")
-                    stream.flush()
-                    os.fsync(stream.fileno())
-                    os.replace(temporary, self.path)
-                finally:
-                    temporary.unlink(missing_ok=True)
+            self.write(path, items)
             return item
 
 
@@ -161,6 +203,10 @@ class Handler(SimpleHTTPRequestHandler):
             else:
                 limits = {"quote": 20000, "prefix": 80, "suffix": 80, "note": 10000}
                 item = {key: value.get(key) for key in (*limits, "start", "color")}
+                if "anchor" in value:
+                    if value["anchor"] != "math":
+                        raise ValueError("Invalid anchor type")
+                    item["anchor"] = "math"
                 if any(not isinstance(item[key], str) or len(item[key]) > limit for key, limit in limits.items()):
                     raise ValueError("Invalid highlight text")
                 if (not item["quote"].strip() or type(item["start"]) is not int
@@ -180,7 +226,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--book", type=Path, default=HERE.parent / "_book")
-    parser.add_argument("--data", type=Path, default=HERE / "highlights.json")
+    parser.add_argument("--data", type=Path, default=HERE / "highlights")
     args = parser.parse_args()
     if not (args.book / "index.html").is_file():
         parser.error(f"{args.book}/index.html is missing; run make html first")
