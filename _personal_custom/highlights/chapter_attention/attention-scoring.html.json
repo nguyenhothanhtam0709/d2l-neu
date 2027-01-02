@@ -1,0 +1,286 @@
+[
+  {
+    "quote": "If all keys have equal norm, \\(-\\tfrac{1}{2}\\|\\mathbf{k}_i\\|^2\\) cancels as well",
+    "prefix": "\\) is constant across all keys \\(i\\), the softmax normalization cancels it out. ",
+    "suffix": ". Dropping both norm terms even when key norms vary yields the dot-product score",
+    "note": "",
+    "start": 1739,
+    "color": "pink",
+    "anchor": "math",
+    "id": "e5616268-bf4b-4011-94d7-b66c078bd0c1",
+    "page": "/chapter_attention/attention-scoring.html"
+  },
+  {
+    "quote": "Expanding the negative squared distance of the unit-bandwidth Gaussian kernel from Section 10.1.2 reveals an inner product plus two squared norms",
+    "prefix": "equence alignments from output supervision alone.\n\n10.2.1 Dot-Product Attention\n",
+    "suffix": ":\n\nBecause  is constant across all keys , the softmax normalization cancels it o",
+    "note": "",
+    "start": 1168,
+    "color": "yellow",
+    "id": "1ed5846d-eedc-4065-a1e7-2d5e7d88d48b",
+    "page": "/chapter_attention/attention-scoring.html"
+  },
+  {
+    "quote": "Because \\(-\\tfrac{1}{2}\\|\\mathbf{q}\\|^2\\) is constant across all keys \\(i\\), the softmax normalization cancels it out",
+    "prefix": "i -\\frac{1}{2} \\|\\mathbf{k}_i\\|^2 -\\frac{1}{2} \\|\\mathbf{q}\\|^2.\n\\tag{10.2.1}\\]\n",
+    "suffix": ". If all keys have equal norm, \\(-\\tfrac{1}{2}\\|\\mathbf{k}_i\\|^2\\) cancels as we",
+    "note": "",
+    "start": 1620,
+    "color": "purple",
+    "anchor": "math",
+    "id": "7892fdb4-943b-4bef-b82a-14f04a85cd77",
+    "page": "/chapter_attention/attention-scoring.html"
+  },
+  {
+    "quote": "a longer key attracts larger weight from every query aligned with it",
+    "prefix": "s large , the dot product allows a key’s norm to act as a multiplicative prior: ",
+    "suffix": " (Exercise 1c).\nEarly neural machine translation models instead used a one-hidde",
+    "note": "",
+    "start": 1647,
+    "color": "yellow",
+    "id": "6fab1205-015a-4ed1-a1c1-b93f429bc173",
+    "page": "/chapter_attention/attention-scoring.html"
+  },
+  {
+    "quote": "Suppose the coordinates of \\(\\mathbf{q},\n\\mathbf{k} \\in \\mathbb{R}^d\\) are independent random variables with mean \\(0\\) and variance \\(1\\).",
+    "prefix": "f{W}_k \\mathbf{k})\\) (see also Exercise 6).\nOne crucial scaling factor remains. ",
+    "suffix": " Then each term \\(q_j k_j\\) has mean \\(0\\) and variance \\(1\\), so the sum \\(\\mat",
+    "note": "",
+    "start": 3271,
+    "color": "green",
+    "anchor": "math",
+    "id": "6df9b757-d254-4b6d-9611-cb7dcff41c4e",
+    "page": "/chapter_attention/attention-scoring.html"
+  },
+  {
+    "quote": " \\(\\mathbf{q}^\\top \\mathbf{k}\\) has mean \\(0\\) and variance \\(d\\) ",
+    "prefix": " \\(1\\). Then each term \\(q_j k_j\\) has mean \\(0\\) and variance \\(1\\), so the sum",
+    "suffix": "(standard deviation \\(8\\) at \\(d = 64\\)). To prevent large dot products from pus",
+    "note": "",
+    "start": 3483,
+    "color": "green",
+    "anchor": "math",
+    "id": "1bcd0adf-52ae-4caa-a049-613da943a770",
+    "page": "/chapter_attention/attention-scoring.html"
+  },
+  {
+    "quote": "To prevent large dot products from pushing the softmax into regions of vanishing gradients at large \\(d\\), Vaswani et al. (2017) divide by \\(\\sqrt{d}\\) to restore unit variance",
+    "prefix": "}\\) has mean \\(0\\) and variance \\(d\\) (standard deviation \\(8\\) at \\(d = 64\\)). ",
+    "suffix": ", giving the scaled dot-product score:\n\\[a(\\mathbf{q}, \\mathbf{k}_i) = \\mathbf{q",
+    "note": "",
+    "start": 3591,
+    "color": "blue",
+    "anchor": "math",
+    "id": "19be7537-d886-46e7-b582-50f1cc061c29",
+    "page": "/chapter_attention/attention-scoring.html"
+  },
+  {
+    "quote": "Here \\(1/\\sqrt{d}\\) plays the role of the inverse temperature \\(1/\\sigma^2\\) in Section 10.1.2",
+    "prefix": "hbf{q}, \\mathbf{k}_i) = \\mathbf{q}^\\top \\mathbf{k}_i / \\sqrt{d}. \\tag{10.2.3}\\]\n",
+    "suffix": ", calibrated automatically to the vector width \\(d\\). Softmax normalization then",
+    "note": "",
+    "start": 3894,
+    "color": "yellow",
+    "anchor": "math",
+    "id": "0f014383-5e1b-4dfc-8515-44a3f00cbe86",
+    "page": "/chapter_attention/attention-scoring.html"
+  },
+  {
+    "quote": "Even an orthogonal key receives nonzero softmax weight",
+    "prefix": "g by  gives  and .\nSoftmax:  assigns weights ;  assigns .\nWeighted sum:  and .\n\n",
+    "suffix": " (), and keys that tie on the active coordinates of a query ( and  under ) split",
+    "note": "",
+    "start": 3233,
+    "color": "green",
+    "id": "d0981c46-e8ec-45be-94c6-b663475f5373",
+    "page": "/chapter_attention/attention-scoring.html"
+  },
+  {
+    "quote": "Omitting the \\(1/2\\) scaling factor would sharpen \\(\\mathbf{q}_1\\)’s weight on \\(\\mathbf{k}_1\\) from \\(0.787\\) to \\(e^4/(e^4 + 2) \\approx 0.96\\).",
+    "prefix": "nd \\(\\mathbf{k}_3\\) under \\(\\mathbf{q}_2\\)) split the remaining weight equally. ",
+    "suffix": "\n\n\n10.2.1.2 Score Variance and the \\(1/\\sqrt{d}\\) Factor\nWhen one score exceeds ",
+    "note": "",
+    "start": 5602,
+    "color": "yellow",
+    "anchor": "math",
+    "id": "dfa4cf31-ed8d-4743-b5a9-f26335f92d5e",
+    "page": "/chapter_attention/attention-scoring.html"
+  },
+  {
+    "quote": "When one score exceeds all others by a wide margin, the weight vector \\(\\boldsymbol{\\alpha}\\) approaches a one-hot vector and the softmax saturates",
+    "prefix": "^4 + 2) \\approx 0.96\\).\n\n\n10.2.1.2 Score Variance and the \\(1/\\sqrt{d}\\) Factor\n",
+    "suffix": ". The Jacobian of \\(\\boldsymbol{\\alpha} = \\mathrm{softmax}(\\mathbf{a})\\),\n\\[\\fra",
+    "note": "",
+    "start": 5804,
+    "color": "yellow",
+    "anchor": "math",
+    "id": "12c7e8a8-df57-4827-a6ca-fdfadc97175d",
+    "page": "/chapter_attention/attention-scoring.html"
+  },
+  {
+    "quote": "Without scaling, score standard deviation grows as \\(\\sqrt{d}\\):",
+    "prefix": "se 5), with maximum weight \\(\\approx 0.11\\) and Jacobian norm \\(\\approx 0.18\\). ",
+    "suffix": " by \\(d = 512\\), entropy collapses to \\(\\approx 0.2\\) nats, the top key takes ov",
+    "note": "",
+    "start": 11291,
+    "color": "yellow",
+    "anchor": "math",
+    "id": "ab126c27-1373-4255-b496-8999303fb194",
+    "page": "/chapter_attention/attention-scoring.html"
+  },
+  {
+    "quote": "Scaling by \\(1/\\sqrt{d}\\) decouples initial softmax sharpness from head width while leaving learned projections free to sharpen weights during training",
+    "prefix": "\\) of the weight at random initialization, and the Jacobian norm falls by half. ",
+    "suffix": " (once queries and keys align, dot products grow as \\(O(d)\\), motivating the \\(1",
+    "note": "",
+    "start": 11524,
+    "color": "yellow",
+    "anchor": "math",
+    "id": "88e594ac-99ad-4097-8106-bb9d2893a803",
+    "page": "/chapter_attention/attention-scoring.html"
+  },
+  {
+    "quote": "Many recent models do not leave the temperature to the projections at all: they normalize queries and keys to unit length and learn the score scale as a separate parameter",
+    "prefix": "w as , motivating the  scaling in maximal update parametrization, Section 9.9). ",
+    "suffix": ", a design called QK-norm that we meet in Section 11.1.\nThe scaling fixes the sh",
+    "note": "",
+    "start": 8973,
+    "color": "purple",
+    "id": "c29a6dc7-583b-4d63-af72-e63a89a4ee01",
+    "page": "/chapter_attention/attention-scoring.html"
+  },
+  {
+    "quote": "In a saturated row, backpropagated gradients with respect to the scores vanish",
+    "prefix": "e Jacobian of ,\n\nconverges to the zero matrix as  becomes one-hot (Exercise 2). ",
+    "suffix": ", making it difficult for unselected keys to gain weight during training.\nWe can",
+    "note": "",
+    "start": 3716,
+    "color": "yellow",
+    "id": "37fb77ab-ed95-498c-8349-804fecb8d722",
+    "page": "/chapter_attention/attention-scoring.html"
+  },
+  {
+    "quote": "difficult for unselected keys to gain weight during training",
+    "prefix": "ated row, backpropagated gradients with respect to the scores vanish, making it ",
+    "suffix": ".\nWe can measure this effect on random standard normal queries ( queries, each a",
+    "note": "",
+    "start": 3806,
+    "color": "yellow",
+    "id": "320fcd20-303c-4428-be21-81571885df50",
+    "page": "/chapter_attention/attention-scoring.html"
+  },
+  {
+    "quote": " scaling by \\(1/\\sqrt{d}\\) holds the attention entropy flat across all widths",
+    "prefix": "led dot-product attention suffers rapid entropy collapse as \\(d\\) grows, whereas",
+    "suffix": ":\n\nPyTorchJAX\n\n\n\nds = [2**k for k in range(2, 10)]\nentropies = [[entropy(softmax",
+    "note": "",
+    "start": 8578,
+    "color": "green",
+    "anchor": "math",
+    "id": "797f759f-7368-4081-a814-50c5113b3d2e",
+    "page": "/chapter_attention/attention-scoring.html"
+  },
+  {
+    "quote": "The scaling fixes the sharpness against the width \\(d\\) but not against the number of keys \\(m\\).",
+    "prefix": " as a separate parameter, a design called QK-norm that we meet in Section 11.1.\n",
+    "suffix": " With unit-variance scores the entropy is about \\(\\log m -\n\\tfrac{1}{2}\\), so th",
+    "note": "",
+    "start": 12044,
+    "color": "yellow",
+    "anchor": "math",
+    "id": "cc081b38-9df0-42b7-a53c-2eb5544301d7",
+    "page": "/chapter_attention/attention-scoring.html"
+  },
+  {
+    "quote": "A causal mask allows query \\(i\\) to attend to key \\(j\\) only if \\(j \\le i\\)",
+    "prefix": "33334, 0.33333334, 0.        ]]], dtype=float32)\n\n\n\n\n\n\n\n10.2.2.2 Causal Masking\n",
+    "suffix": ", forming a lower-triangular matrix that excludes \\(n(n-1)/2\\) of the \\(n^2\\) pa",
+    "note": "",
+    "start": 16880,
+    "color": "green",
+    "anchor": "math",
+    "id": "cc2c8a63-465c-4a6f-b07d-51844a880ea4",
+    "page": "/chapter_attention/attention-scoring.html"
+  },
+  {
+    "quote": "masked softmax replaces excluded scores (~mask) with a large negative number before calling softmax",
+    "prefix": "o key .\n\n10.2.2.1 The Masked Softmax Operation\nTo preserve dense tensor shapes, ",
+    "suffix": ". The choice of fill value requires care across floating-point formats:\n\nA hardc",
+    "note": "",
+    "start": 10368,
+    "color": "green",
+    "id": "258dcc68-a2a4-4789-ad40-6a9d0848e90b",
+    "page": "/chapter_attention/attention-scoring.html"
+  },
+  {
+    "quote": "excludes \\(n(n-1)/2\\) of the \\(n^2\\) pairs",
+    "prefix": "attend to key \\(j\\) only if \\(j \\le i\\), forming a lower-triangular matrix that ",
+    "suffix": " (\\(523{,}776\\) pairs at \\(n = 1{,}024\\)). When num_queries < num_keys (as durin",
+    "note": "",
+    "start": 16996,
+    "color": "green",
+    "anchor": "math",
+    "id": "138322da-a730-41a3-af6f-95024816c616",
+    "page": "/chapter_attention/attention-scoring.html"
+  },
+  {
+    "quote": "the learned attention weights spontaneously recovered word alignments between source and target languages",
+    "prefix": "ction 12.2). At each decoding step, the decoder queried all encoder states, and ",
+    "suffix": "—a monotonic diagonal with off-diagonal crossings where word order differed (e.g",
+    "note": "",
+    "start": 24730,
+    "color": "yellow",
+    "id": "21ed5214-3135-48a5-b392-040347c5e74e",
+    "page": "/chapter_attention/attention-scoring.html"
+  },
+  {
+    "quote": "a monotonic diagonal with off-diagonal crossings where word order differed ",
+    "prefix": "hts spontaneously recovered word alignments between source and target languages—",
+    "suffix": "(e.g., English “black cat” versus French “chat noir”).\nWe can observe alignment ",
+    "note": "",
+    "start": 24836,
+    "color": "green",
+    "id": "c204aa8a-1590-45eb-82c1-3f13677487c4",
+    "page": "/chapter_attention/attention-scoring.html"
+  },
+  {
+    "quote": "source key is a linear projection",
+    "prefix": "t swaps positions  and . Each output position  has a learned query vector; each ",
+    "suffix": " of the concatenated one-hot token and one-hot source position; and values are t",
+    "note": "",
+    "start": 25238,
+    "color": "yellow",
+    "id": "d51ffe4c-2a5f-4d5d-b3b3-5bf9721cca08",
+    "page": "/chapter_attention/attention-scoring.html"
+  },
+  {
+    "quote": "one-hot token",
+    "prefix": "earned query vector; each source key is a linear projection of the concatenated ",
+    "suffix": " and one-hot source position; and values are the one-hot source tokens.\n\nPyTorch",
+    "note": "",
+    "start": 25292,
+    "color": "yellow",
+    "id": "40a7b255-3c9e-42f5-82c4-d6fd94a8ab3d",
+    "page": "/chapter_attention/attention-scoring.html"
+  },
+  {
+    "quote": "one-hot source position",
+    "prefix": "r; each source key is a linear projection of the concatenated one-hot token and ",
+    "suffix": "; and values are the one-hot source tokens.\n\nPyTorchJAX\n\n\n\nclass ToyAligner(nn.M",
+    "note": "",
+    "start": 25310,
+    "color": "yellow",
+    "id": "4b4e3cfe-a082-4687-921c-78afab4a3e37",
+    "page": "/chapter_attention/attention-scoring.html"
+  },
+  {
+    "quote": "one-hot source tokens",
+    "prefix": " the concatenated one-hot token and one-hot source position; and values are the ",
+    "suffix": ".\n\nPyTorchJAX\n\n\n\nclass ToyAligner(nn.Module):\n    \"\"\"One learned query per outpu",
+    "note": "",
+    "start": 25354,
+    "color": "yellow",
+    "id": "b9751570-82f2-4e28-a6c8-bbdb38aa438a",
+    "page": "/chapter_attention/attention-scoring.html"
+  }
+]

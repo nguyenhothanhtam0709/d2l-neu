@@ -1,0 +1,77 @@
+[
+  {
+    "quote": "every token projects its representation into a query, a key, and a value",
+    "prefix": "). In self-attention (Cheng et al. 2016; Lin et al. 2017; Vaswani et al. 2017), ",
+    "suffix": ", allowing gave to query the other words in the sentence and aggregate their val",
+    "note": "",
+    "start": 560,
+    "color": "green",
+    "id": "4c6cd0f2-f2fe-4807-a01c-c0bfe11b150f",
+    "page": "/chapter_attention/multihead-attention.html"
+  },
+  {
+    "quote": "query \\(\\mathbf{x}_i\\mathbf{W}_q\\) specifies what the token seeks",
+    "prefix": "hbb{R}^{d \\times d_h}\\) and \\(\\mathbf{W}_v \\in \\mathbb{R}^{d \\times d_v}\\): the ",
+    "suffix": ", the key \\(\\mathbf{x}_i\\mathbf{W}_k\\) specifies what it offers to other queries",
+    "note": "",
+    "start": 1531,
+    "color": "green",
+    "anchor": "math",
+    "id": "bd9da8f0-ffc0-4a65-9667-6887d618f472",
+    "page": "/chapter_attention/multihead-attention.html"
+  },
+  {
+    "quote": "key \\(\\mathbf{x}_i\\mathbf{W}_k\\) specifies what it offers to other queries",
+    "prefix": "}\\): the query \\(\\mathbf{x}_i\\mathbf{W}_q\\) specifies what the token seeks, the ",
+    "suffix": ", and the value \\(\\mathbf{x}_i\\mathbf{W}_v\\) specifies the content returned when",
+    "note": "",
+    "start": 1602,
+    "color": "green",
+    "anchor": "math",
+    "id": "e4529b7f-1a20-4c05-b9cc-9457ba371bde",
+    "page": "/chapter_attention/multihead-attention.html"
+  },
+  {
+    "quote": "value \\(\\mathbf{x}_i\\mathbf{W}_v\\) specifies the content returned when selected",
+    "prefix": "\\(\\mathbf{x}_i\\mathbf{W}_k\\) specifies what it offers to other queries, and the ",
+    "suffix": ". Applying scaled dot-product attention yields one attention head of width \\(d_h",
+    "note": "",
+    "start": 1686,
+    "color": "green",
+    "anchor": "math",
+    "id": "3c843261-3ca6-4886-ae81-bdce0cf4f1c3",
+    "page": "/chapter_attention/multihead-attention.html"
+  },
+  {
+    "quote": "gave, the query \\((1, 1)\\) has dot product \\(2\\) with each noun’s key \\((1, 1)\\) and \\(0\\) with gave and “the”",
+    "prefix": "l.eye(5)))\nQ, K, V = X @ W_q, X @ W_k, X @ W_v  # (5, 2), (5, 2), (5, 5)\n\n\n\nFor ",
+    "suffix": ". Dividing by \\(\\sqrt{2}\\) gives scaled scores \\(1.41\\) on each noun and \\(0\\) e",
+    "note": "",
+    "start": 4104,
+    "color": "yellow",
+    "anchor": "math",
+    "id": "362bdc73-2c61-4258-bd92-ff9f77769075",
+    "page": "/chapter_attention/multihead-attention.html"
+  },
+  {
+    "quote": "Separate query, key, and value projections decouple who looks, who is found, and what content is passed on",
+    "prefix": "ly if nouns have the larger norm, and then nouns prefer themselves to the verb. ",
+    "suffix": ".\n\n\n\n10.3.2 Limits of a Single Head\nIn our five-word sentence, gave blended Alic",
+    "note": "",
+    "start": 6915,
+    "color": "blue",
+    "id": "c105fe0b-08b5-4ef1-b31d-c4e26069c66c",
+    "page": "/chapter_attention/multihead-attention.html"
+  },
+  {
+    "quote": "runs \\(H\\) independent attention heads in parallel",
+    "prefix": " Attention\n\n10.3.3.1 Projected Heads\nMulti-head attention (Vaswani et al. 2017) ",
+    "suffix": ", each with its own query, key, and value projections \\(\\mathbf{W}_i^{(q)}, \\mat",
+    "note": "",
+    "start": 13094,
+    "color": "green",
+    "anchor": "math",
+    "id": "255563af-78ba-445b-a50b-445022d5516f",
+    "page": "/chapter_attention/multihead-attention.html"
+  }
+]

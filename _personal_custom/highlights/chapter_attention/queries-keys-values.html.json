@@ -20,13 +20,192 @@
     "page": "/chapter_attention/queries-keys-values.html"
   },
   {
-    "quote": "The output is therefore a convex combination of the values, interpolating between exact lookup (a one-hot weight vector) and average pooling (uniform weights ).",
-    "prefix": "a query , attention pooling returns a weighted sum of the values:\n\nwhere  and . ",
-    "suffix": "\nTo map arbitrary real-valued compatibility scores  to convex weights, we apply ",
+    "quote": "the weights depend only on score differences \\(a_j - a_i\\) ",
+    "prefix": ".1.2}\\]\nBecause \\(\\alpha_i = 1 / \\big(1 + \\sum_{j \\neq i} e^{a_j - a_i}\\big)\\), ",
+    "suffix": "and are invariant to adding a constant across all keys. Both the softmax and the",
     "note": "",
-    "start": 1552,
+    "start": 2731,
     "color": "yellow",
-    "id": "fe12aeb4-2f15-42a4-93da-929be64d399f",
+    "anchor": "math",
+    "id": "a057edef-6190-4b00-943c-8eddc6a76d9c",
+    "page": "/chapter_attention/queries-keys-values.html"
+  },
+  {
+    "quote": " interpolating between exact lookup (a one-hot weight vector) and average pooling (uniform weights \\(1/m\\))",
+    "prefix": "\\mathbf{k}_i) = 1\\). The output is therefore a convex combination of the values,",
+    "suffix": ".\nTo map arbitrary real-valued compatibility scores \\(a(\\mathbf{q},\n\\mathbf{k}_i",
+    "note": "",
+    "start": 2268,
+    "color": "yellow",
+    "anchor": "math",
+    "id": "7c8b7412-39b7-48b9-a28d-50c36a852345",
+    "page": "/chapter_attention/queries-keys-values.html"
+  },
+  {
+    "quote": "the magnitude of the scores governs how sharply the softmax commits",
+    "prefix": " scaling the scores by a factor of  (to ) concentrates  of the weight on . Thus ",
+    "suffix": ". Second, although  adds zero to the sum, its  weight still pulls the output tow",
+    "note": "",
+    "start": 2382,
+    "color": "yellow",
+    "id": "17f248c1-3db5-454a-a90e-ddc87019ecba",
+    "page": "/chapter_attention/queries-keys-values.html"
+  },
+  {
+    "quote": "treating training inputs as keys",
+    "prefix": "(Nadaraya 1964; Watson 1964) used Equation 10.1.1 for nonparametric regression, ",
+    "suffix": ", training labels as values, and a fixed similarity kernel as the scoring rule.\n",
+    "note": "",
+    "start": 3480,
+    "color": "yellow",
+    "id": "5b6961b2-31d8-4018-97a9-ea0ef74219fe",
+    "page": "/chapter_attention/queries-keys-values.html"
+  },
+  {
+    "quote": "training labels as values",
+    "prefix": "Equation 10.1.1 for nonparametric regression, treating training inputs as keys, ",
+    "suffix": ", and a fixed similarity kernel as the scoring rule.\n\n10.1.2.1 Kernels and the N",
+    "note": "",
+    "start": 3514,
+    "color": "yellow",
+    "id": "2d4dcdd1-6a30-4a3f-966a-fd62fcb76560",
+    "page": "/chapter_attention/queries-keys-values.html"
+  },
+  {
+    "quote": "a fixed similarity kernel as the scoring rule",
+    "prefix": "ic regression, treating training inputs as keys, training labels as values, and ",
+    "suffix": ".\n\n10.1.2.1 Kernels and the Nadaraya–Watson Estimator\nGiven a nonnegative simila",
+    "note": "",
+    "start": 3545,
+    "color": "yellow",
+    "id": "42ad514b-4e7d-4959-bc52-5b1e2dee65bd",
+    "page": "/chapter_attention/queries-keys-values.html"
+  },
+  {
+    "quote": "bandwidth \\(\\sigma > 0\\)",
+    "prefix": "milarity kernel \\(K(\\mathbf{q}, \\mathbf{k})\\), such as the Gaussian kernel with ",
+    "suffix": ",\n\\[K(\\mathbf{q}, \\mathbf{k}) = \\exp\\left(-\\frac{\\|\\mathbf{q} - \\mathbf{k}\\|^2}{",
+    "note": "",
+    "start": 5473,
+    "color": "green",
+    "anchor": "math",
+    "id": "cf879341-2fce-4725-9249-ecb34f220bde",
+    "page": "/chapter_attention/queries-keys-values.html"
+  },
+  {
+    "quote": " \\(\\alpha(\\mathbf{q},\\mathbf{k}_i) \\ge 0\\) ",
+    "prefix": "\\sum_{i=1}^m \\alpha(\\mathbf{q}, \\mathbf{k}_i) \\mathbf{v}_i, \\tag{10.1.1}\\]\nwhere",
+    "suffix": "and \\(\\sum_{i=1}^m\n\\alpha(\\mathbf{q},\\mathbf{k}_i) = 1\\). The output is therefor",
+    "note": "",
+    "start": 2108,
+    "color": "green",
+    "anchor": "math",
+    "id": "4e1f3237-19aa-467b-9f6f-4e4a82d4f5e3",
+    "page": "/chapter_attention/queries-keys-values.html"
+  },
+  {
+    "quote": "\\(\\sum_{i=1}^m\n\\alpha(\\mathbf{q},\\mathbf{k}_i) = 1\\)",
+    "prefix": "mathbf{v}_i, \\tag{10.1.1}\\]\nwhere \\(\\alpha(\\mathbf{q},\\mathbf{k}_i) \\ge 0\\) and ",
+    "suffix": ". The output is therefore a convex combination of the values, interpolating betw",
+    "note": "",
+    "start": 2155,
+    "color": "green",
+    "anchor": "math",
+    "id": "4e9a9624-1ddb-4d4f-be94-97a5c3a1e7b4",
+    "page": "/chapter_attention/queries-keys-values.html"
+  },
+  {
+    "quote": "Under regularity conditions on the density and target function, as \\(m \\to \\infty\\) and \\(\\sigma \\to 0\\) at an appropriate rate, \\(f(\\mathbf{q})\\) converges to the conditional expectation \\(\\mathbb{E}[y \\mid \\mathbf{q}]\\) ",
+    "prefix": "|^2 / (2\\sigma^2)\\), which recovers our opening example when \\(2\\sigma^2 = 1\\). ",
+    "suffix": "(Mack and Silverman 1982).\n\n\n10.1.2.2 The Bandwidth\nTo see how the bandwidth \\(\\",
+    "note": "",
+    "start": 6122,
+    "color": "blue",
+    "anchor": "math",
+    "id": "4585d632-a41a-48e0-8b44-608707942e56",
+    "page": "/chapter_attention/queries-keys-values.html"
+  },
+  {
+    "quote": "As \\(\\sigma \\to 0\\), all weight concentrates on the nearest training point",
+    "prefix": "ue)  # Normalize over the keys\n    return attention_w @ y_train, attention_w\n\n\n\n",
+    "suffix": " (1-nearest-neighbor interpolation); as \\(\\sigma \\to \\infty\\), all weights appro",
+    "note": "",
+    "start": 7800,
+    "color": "blue",
+    "anchor": "math",
+    "id": "90a19069-4acd-4f89-80c6-191d72f584a2",
+    "page": "/chapter_attention/queries-keys-values.html"
+  },
+  {
+    "quote": "as \\(\\sigma \\to \\infty\\), all weights approach \\(1/n\\)",
+    "prefix": " concentrates on the nearest training point (1-nearest-neighbor interpolation); ",
+    "suffix": " (the global sample mean). We plot \\(\\sigma \\in \\{0.1, 0.5,\n2.0\\}\\) below.\n\nPyTo",
+    "note": "",
+    "start": 7911,
+    "color": "blue",
+    "anchor": "math",
+    "id": "734586df-6a76-4bee-9296-a4e4aceb958b",
+    "page": "/chapter_attention/queries-keys-values.html"
+  },
+  {
+    "quote": " Scaling scores up stretches pairwise gaps and drives the softmax toward a one-hot lookup",
+    "prefix": "  acts as an inverse temperature multiplying the raw scores  before the softmax.",
+    "suffix": "; scaling scores down compresses gaps and drives the softmax toward uniform aver",
+    "note": "",
+    "start": 6879,
+    "color": "yellow",
+    "id": "60d06a5f-7143-4002-adde-85537ba7b1bc",
+    "page": "/chapter_attention/queries-keys-values.html"
+  },
+  {
+    "quote": "scaling scores down compresses gaps and drives the softmax toward uniform averaging",
+    "prefix": "ores up stretches pairwise gaps and drives the softmax toward a one-hot lookup; ",
+    "suffix": ". We will see this same temperature scaling in dot-product attention (Section 10",
+    "note": "",
+    "start": 6970,
+    "color": "yellow",
+    "id": "ca3a5a7f-5429-4a43-935e-a2ff00b0bbfb",
+    "page": "/chapter_attention/queries-keys-values.html"
+  },
+  {
+    "quote": "Weights show where a layer looks, not what it transmits",
+    "prefix": "about .\nTwo caveats apply when inspecting attention heatmaps in deep networks:\n\n",
+    "suffix": ": A key can receive a large attention weight even if its value vector is zero (a",
+    "note": "",
+    "start": 8608,
+    "color": "blue",
+    "id": "34c797ca-880f-41c3-b5d4-a17bc77cc971",
+    "page": "/chapter_attention/queries-keys-values.html"
+  },
+  {
+    "quote": "Fixed kernels enforce a static similarity metric",
+    "prefix": "ifying a head’s causal role requires interventional experiments (Section 10.7).\n",
+    "suffix": ": In Equation 10.1.5, every query uses the same Euclidean distance in input spac",
+    "note": "",
+    "start": 8910,
+    "color": "blue",
+    "id": "2edbd3e5-43da-4c33-8488-4bf48cf28685",
+    "page": "/chapter_attention/queries-keys-values.html"
+  },
+  {
+    "quote": "a verb may need its syntactic subject several tokens away",
+    "prefix": " space. In sequence modeling, however, relevance is context- and task-dependent—",
+    "suffix": ". Learned attention layers therefore project inputs into trainable query, key, a",
+    "note": "",
+    "start": 9113,
+    "color": "yellow",
+    "id": "3e4388b9-7268-4fbd-816b-379a93e136ae",
+    "page": "/chapter_attention/queries-keys-values.html"
+  },
+  {
+    "quote": "Nadaraya–Watson kernel regression corresponds to attention pooling with a fixed Euclidean similarity kernel whose bandwidth \\(\\sigma\\) acts as a softmax temperature governing the bias–variance trade-off",
+    "prefix": "t of the number of pairs \\(m\\), while working memory grows linearly with \\(m\\). ",
+    "suffix": ". Although attention heatmaps visualize query–key alignments, moving beyond fixe",
+    "note": "",
+    "start": 12388,
+    "color": "yellow",
+    "anchor": "math",
+    "id": "aeff1073-26b0-40ee-8a0e-b1fce6a2e835",
     "page": "/chapter_attention/queries-keys-values.html"
   }
 ]
